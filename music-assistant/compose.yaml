@@ -31,7 +31,7 @@
 # something to stage now.
 services:
   music-assistant:
-    image: ghcr.io/music-assistant/server:2.10.4
+    image: ghcr.io/music-assistant/server:2.10.14
     container_name: music-assistant-server
     restart: unless-stopped
     network_mode: host
