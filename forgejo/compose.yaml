@@ -104,6 +104,12 @@ services:
       # are unchanged from the NAS, so nothing in app.ini has to be edited --
       # only the host side of this mount differs.
       - ${APPDATA_ROOT:?set APPDATA_ROOT in ~/fleet.env}/forgejo/data:/var/lib/gitea
+      # The image's /etc/passwd with `git` moved from 1000 to 3000, the uid
+      # `user:` above runs as. Without an entry for its own uid, OpenSSH exits
+      # "No user exists for uid 3000", and that broke the first SSH push-mirror
+      # (runforge -> capybara-warriors, 2026-12-09). HTTP never noticed. Copied
+      # from 16.0.7-rootless: re-diff it against the image's file on an upgrade.
+      - ./passwd:/etc/passwd:ro
 
     ports:
       # Identical to the NAS -- the DNS pack's rule is that a service's port
