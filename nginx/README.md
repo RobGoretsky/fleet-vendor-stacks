@@ -19,8 +19,10 @@ workflow that came with it -- ruling 4 in
   one canonical name) plus a few hand-maintained static blocks it also
   owns outright -- `dagu.box`, the `.family` names, and the
   default-server catch-all (§G/§H). The render is idempotent (a `.conf`
-  file is only rewritten when its content changed) and the engine sends
-  `docker kill -s HUP nginx` after any change, so a new registry `dns:`
+  file is only rewritten when its content changed) and the engine runs
+  `docker exec nginx nginx -s reload` after any change (never `docker
+  kill -s HUP`: dockerd counts that as a manual stop and `restart:
+  unless-stopped` then skips nginx at the next boot), so a new registry `dns:`
   entry goes live on the next `fleet-deploy` tick with no PR to this repo
   and no sudo.
 

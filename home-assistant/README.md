@@ -24,17 +24,24 @@ runbook's §C -- this is done from the box, over the NAS's SSH port 7600,
 excluding HA's `backups/` and rotated logs, which are handled separately
 below), followed by `chown -R svc:svc` on both destination trees.
 
-## Backups on NFS
+## Backups
 
-HA's `Settings > Backups` archives move from the NAS's local
-`backups/` dir to `${MEDIA_ROOT}/backups/home-assistant` (NFS-mounted
-`/mnt/nasdata` on the box) -- redundant NAS disk instead of the box's
-single NVMe. **Before relying on this**, the runbook's root-write probe
-must pass (`docker run --rm -v .../backups/home-assistant:/b alpine:3.20
-touch /b/.probe`); if it fails with permission denied, the NFS export's
-root-squash setting needs a DSM-side fix first. Do this probe before the
-cutover, not after -- HA writing its first backup post-cutover is the
-first time this path gets exercised for real.
+HA writes its `Settings > Backups` archives to the box's own disk, at
+`${APPDATA_ROOT}/homeassistant/backups` (HA's default `/config/backups`;
+gitignored in the config repo). The nightly `box-backup` DAG's
+`ha-backup-archive` step (`dagu-dags/scripts/ha_backup_archive.py`) moves
+them to `/mnt/nasdata/backups/home-assistant` on the NAS's redundant
+disks, leaves only the newest on the box, and keeps the newest 7
+automatic backups on the NAS. A backup therefore reaches the NAS up to a
+day after HA makes it.
+
+The stack binds nothing on the NAS on purpose: HA has to start when the
+NAS is down or still booting, and a bind source on an NFS mount that
+isn't serving fails the container start. With the NAS down, HA keeps
+backing up locally and only that DAG step goes red.
+
+To restore from a backup that is only on the NAS, copy the tarball back
+into `${APPDATA_ROOT}/homeassistant/backups` and HA lists it.
 
 ## Config edits required before the DNS flip
 

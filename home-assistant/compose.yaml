@@ -19,9 +19,14 @@
 #     itself below.
 #
 # APPDATA_ROOT = local box NVMe config (HA config git checkout, ring-mqtt
-# state, and since wave 9 the kitchen photo pool). MEDIA_ROOT = NAS
-# /volume1/data over NFS -- HA's own Settings > Backups archives land there
-# (redundant NAS disk, not the box's single NVMe).
+# state, and since wave 9 the kitchen photo pool). Nothing in this stack
+# binds the NAS: HA must start when the NAS is down or still booting, and
+# a bind source on an NFS mount that isn't serving fails the container
+# start outright (2026-12-09 power cut). HA's own Settings > Backups
+# archives are written to ${APPDATA_ROOT}/homeassistant/backups
+# (gitignored in the config repo) and moved to the NAS's redundant disks
+# nightly by the box-backup DAG's ha-backup-archive step, which leaves
+# only the newest on the box.
 #
 # Ownership: everything under APPDATA_ROOT is chown -R svc:svc after the
 # one-time migration copy (see README.md); HA runs as root *inside* its
@@ -37,7 +42,6 @@ services:
     volumes:
       - ${APPDATA_ROOT:?set APPDATA_ROOT in ~/fleet.env}/homeassistant:/config
       - /etc/localtime:/etc/localtime:ro
-      - ${MEDIA_ROOT:?set MEDIA_ROOT in ~/fleet.env}/backups/home-assistant:/config/backups
       # Kitchen photo pool: written hourly by the refresh-kitchen-photos DAG,
       # which now runs alongside Immich's postgres container on this same
       # box (both moved here at waves 8/9) -- so the pool moves box-local
