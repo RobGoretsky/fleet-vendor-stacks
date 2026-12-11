@@ -33,7 +33,7 @@
 # container regardless, so container-side ownership is unaffected.
 services:
   homeassistant:
-    image: homeassistant/home-assistant:2026.11.3
+    image: homeassistant/home-assistant:2026.12.2
     container_name: homeassistant
     restart: unless-stopped
     network_mode: host
