@@ -8,7 +8,7 @@
 # Pinned by digest; the official image runs as the non-root `haproxy` user --
 # compose adds the host docker group (DOCKER_GID, per-host, from
 # ~/fleet.env) so it can read the read-only-mounted socket.
-FROM haproxy:3.2.21-alpine@sha256:66e25cc9a8332635f4e897f7f4b1e5622c25f09f0ee23cddc6ce9bdb3a24772a
+FROM haproxy:3.5.1-alpine@sha256:41d4b184a81d499ecd2fbb5cd3e268a7c93d7c0a4398c26133e1efada4766cd4
 
 # COPY keeps the checkout file's mode, and a checkout made under umask 077
 # (the NAS's default) yields a 600 root-owned cfg the non-root haproxy user
