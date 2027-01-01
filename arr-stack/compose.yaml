@@ -29,7 +29,7 @@ services:
       - ${APPDATA_ROOT:?set APPDATA_ROOT in ~/fleet.env}/arr-stack/prowlarr/config:/config
     networks: [arr-net]
   sonarr:
-    image: lscr.io/linuxserver/sonarr:4.0.20.3014-ls1
+    image: lscr.io/linuxserver/sonarr:4.0.20.3014-ls329
     container_name: sonarr
     restart: unless-stopped
     ports: ["8989:8989"]
