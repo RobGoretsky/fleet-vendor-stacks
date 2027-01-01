@@ -33,7 +33,7 @@
 # container regardless, so container-side ownership is unaffected.
 services:
   homeassistant:
-    image: homeassistant/home-assistant:2026.12.2
+    image: homeassistant/home-assistant:2026.12.3
     container_name: homeassistant
     restart: unless-stopped
     network_mode: host
@@ -83,7 +83,7 @@ services:
   # Runs as root in-container (like homeassistant): the image's default uid
   # 1000 can't write a bind mount the docker daemon creates root-owned.
   matter-server:
-    image: ghcr.io/matter-js/matterjs-server:1.6.1
+    image: ghcr.io/matter-js/matterjs-server:1.6.2
     container_name: matter-server
     restart: unless-stopped
     network_mode: host
@@ -108,7 +108,7 @@ services:
   # device must be re-included. Under APPDATA_ROOT so the hot box-backup
   # mirrors it, like matter-server above.
   zwave-js-ui:
-    image: zwavejs/zwave-js-ui:11.27.0
+    image: zwavejs/zwave-js-ui:11.28.1
     container_name: zwave-js-ui
     restart: unless-stopped
     tty: true
