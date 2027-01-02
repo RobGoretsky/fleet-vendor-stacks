@@ -5,7 +5,7 @@
 # up -d --build (--build is a no-op -- no Dockerfile in this stack).
 #
 # Five services, four on network_mode: host (zwave-js-ui is bridged):
-#   homeassistant -- the HA core. Host network because its integrations
+#   homeassistant -- the HA core, with the ZBT-2 Zigbee stick mapped in for ZHA. Host network because its integrations
 #     (HomeKit controller, Sonos, Chromecast) rely on mDNS/SSDP discovery
 #     on the LAN, which a bridge network can't pass through.
 #   mosquitto -- the MQTT broker HA and ring-mqtt talk to at
@@ -39,6 +39,15 @@ services:
     network_mode: host
     privileged: false
     environment: [TZ=America/New_York]
+    # ZBT-2 Zigbee radio (Nabu Casa, USB, bought 2026-12-15), for HA's built-in
+    # ZHA integration: Zigbee runs inside HA, so no Zigbee2MQTT container. By
+    # serial id like the ZWA-2 on zwave-js-ui below, so a replug or reboot can't
+    # swap the two sticks. Like that mapping, the container won't start if the
+    # stick is missing: unplugged ZBT-2 = HA down until it's back or this is
+    # removed. Zigbee network state lives in /config (zigbee.db), so the nightly
+    # HA backups cover it. Why Zigbee at all: Obsidian Home/Z-Wave Switch Bulk Buy.
+    devices:
+      - /dev/serial/by-id/usb-Nabu_Casa_ZBT-2_689DD2C0C8C4-if00:/dev/zigbee
     volumes:
       - ${APPDATA_ROOT:?set APPDATA_ROOT in ~/fleet.env}/homeassistant:/config
       - /etc/localtime:/etc/localtime:ro
